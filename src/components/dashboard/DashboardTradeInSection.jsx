@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import PieChartCard from "../charts/PieChartCard";
 import TradeInLevelTableCard from "../tables/TradeInLevelTableCard";
 import { dashboardService } from "../../services/dashboard.service";
+import { dummyTrustDataByMonth } from "../../data/DummyTrustSAData";
 
 export default function DashboardTradeInSection() {
   const SECTION_GAP = 16;
@@ -28,17 +29,38 @@ export default function DashboardTradeInSection() {
     setSelectedMonth(month);
   };
 
-  // Fetch Trust Data by Status (for pie chart)
+  // Check if we should use dummy data
+  const useDummyData = [8, 9, 10].includes(selectedMonth);
+
+  // Fetch Trust Data by Status (for pie chart) - only if not using dummy data
   const { data: trustDataByStatus } = useQuery({
     queryKey: ['trust-data-by-status', selectedMonth],
     queryFn: () => dashboardService.getTrustDataByStatus({ month: selectedMonth }),
+    enabled: !useDummyData, // Only fetch if not using dummy data
   });
 
-  // Fetch Trust Name Data by Status (for table)
+  // Fetch Trust Name Data by Status (for table) - only if not using dummy data
   const { data: trustNameDataByStatus } = useQuery({
     queryKey: ['trust-name-data-by-status', selectedMonth],
     queryFn: () => dashboardService.getTrustNameDataByStatus({ month: selectedMonth }),
+    enabled: !useDummyData, // Only fetch if not using dummy data
   });
+
+  // Get data source (dummy or API)
+  const getDataSource = () => {
+    if (useDummyData && dummyTrustDataByMonth[selectedMonth]) {
+      return {
+        statusData: { data: dummyTrustDataByMonth[selectedMonth].statusData },
+        nameData: { data: dummyTrustDataByMonth[selectedMonth].nameData }
+      };
+    }
+    return {
+      statusData: trustDataByStatus,
+      nameData: trustNameDataByStatus
+    };
+  };
+
+  const dataSource = getDataSource();
 
   // Transform Trust Data by Status for pie chart
   const transformTrustDataByStatus = (apiData) => {
@@ -69,7 +91,7 @@ export default function DashboardTradeInSection() {
     }
     
     return apiData.data
-      .filter(item => item.sales !== 'trust') // Remove header row
+      .filter(item => item.sales !== 'trust' && item.sales !== null) // Remove header row and null values
       .map((item, index) => ({
         no: index + 1,
         namaTrust: item.sales && item.sales.length > 10 ? item.sales.substring(0, 10) + '...' : item.sales || '',
@@ -80,21 +102,21 @@ export default function DashboardTradeInSection() {
       }));
   };
 
-  // Calculate total from API data - no fallback to dummy
-  const totalTradeInMetrics = trustDataByStatus?.data?.reduce((sum, item) => sum + parseInt(item.total), 0) || 0;
+  // Calculate total from data source
+  const totalTradeInMetrics = dataSource.statusData?.data?.reduce((sum, item) => sum + parseInt(item.total), 0) || 0;
 
   return (
     <section style={{ width: '100%', margin: 0, padding: 0, marginBottom: 32 }}>
       <div style={{ 
         display: 'flex', 
         gap: SECTION_GAP, 
-        height: 340 // Fixed height sama seperti DashboardAnalyticsSection
+        height: 340 
       }}>
-        {/* Left Card - Trade In Metrics Pie Chart */}
+        {/* Left Card */}
         <div style={{ width: 400, flexShrink: 0 }}> {/* Fixed width same as revenue card above */}
           <PieChartCard 
-            title="Metrik Trade In"
-            data={transformTrustDataByStatus(trustDataByStatus)}
+            title="Total Leads Trust"
+            data={transformTrustDataByStatus(dataSource.statusData)}
             total={totalTradeInMetrics}
             availableOptions={availableMonths}
             selectedMonth={selectedMonth}
@@ -104,10 +126,10 @@ export default function DashboardTradeInSection() {
         </div>
         
         {/* Right Card - Trade In Level Table */}
-        <div style={{ flex: '1 1 0%' }}> {/* Takes remaining space */}
+        <div style={{ flex: '1 1 0%' }}> 
           <TradeInLevelTableCard 
-            title="Level Trade In By UA"
-            data={transformTrustNameDataByStatus(trustNameDataByStatus)}
+            title="Performance by UA"
+            data={transformTrustNameDataByStatus(dataSource.nameData)}
             availableOptions={availableMonths}
             selectedMonth={selectedMonth}
             onMonthChange={handleMonthChange}

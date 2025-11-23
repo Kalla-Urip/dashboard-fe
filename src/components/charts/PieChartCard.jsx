@@ -10,7 +10,10 @@ export default function PieChartCard({
   availableOptions, 
   selectedMonth, 
   onMonthChange, 
-  centerLabel = "Total" 
+  centerLabel = "Total",
+  hideFilter = false,
+  hideTotal = false,
+  showFullLabel = false
 }) {
   const handleSelectChange = (e) => {
     if (onMonthChange) {
@@ -33,17 +36,19 @@ export default function PieChartCard({
         <Typography.Title level={5} style={{ margin: 0, fontFamily: 'Lato', fontWeight: 600, fontSize: 18 }}>
           {title}
         </Typography.Title>
-        <div style={{ marginLeft: 'auto' }}>
-          <select 
-            style={{ borderRadius: 8, padding: '4px 12px', fontSize: 16, border: '1px solid #DFE3E8' }}
-            value={selectedMonth || availableOptions[0]?.value}
-            onChange={handleSelectChange}
-          >
-            {availableOptions.map((option, index) => (
-              <option key={index} value={option.value || option}>{option.label || option}</option>
-            ))}
-          </select>
-        </div>
+        {!hideFilter && (
+          <div style={{ marginLeft: 'auto' }}>
+            <select 
+              style={{ borderRadius: 8, padding: '4px 12px', fontSize: 16, border: '1px solid #DFE3E8' }}
+              value={selectedMonth || availableOptions[0]?.value}
+              onChange={handleSelectChange}
+            >
+              {availableOptions.map((option, index) => (
+                <option key={index} value={option.value || option}>{option.label || option}</option>
+              ))}
+            </select>
+          </div>
+        )}
       </div>
       
       {/* Chart Container - Centered Layout */}
@@ -89,20 +94,22 @@ export default function PieChartCard({
               />
               
               {/* Center Text */}
-              <div style={{
-                position: 'absolute',
-                top: '50%',
-                left: '50%',
-                transform: 'translate(-50%, -50%)',
-                textAlign: 'center'
-              }}>
-                <div style={{ fontFamily: 'Lato', fontSize: 12, fontWeight: 400, color: '#000', marginBottom: 2 }}>
-                  {centerLabel}
+              {!hideTotal && (
+                <div style={{
+                  position: 'absolute',
+                  top: '50%',
+                  left: '50%',
+                  transform: 'translate(-50%, -50%)',
+                  textAlign: 'center'
+                }}>
+                  <div style={{ fontFamily: 'Lato', fontSize: 12, fontWeight: 400, color: '#000', marginBottom: 2 }}>
+                    {centerLabel}
+                  </div>
+                  <div style={{ fontFamily: 'Lato', fontSize: 18, fontWeight: 600, color: '#000' }}>
+                    {total}
+                  </div>
                 </div>
-                <div style={{ fontFamily: 'Lato', fontSize: 18, fontWeight: 600, color: '#000' }}>
-                  {total}
-                </div>
-              </div>
+              )}
             </div>
             
             {/* Horizontal Legend */}
@@ -129,7 +136,7 @@ export default function PieChartCard({
                     color: '#637381',
                     whiteSpace: 'nowrap'
                   }}>
-                    {item.name}
+                    {showFullLabel ? item.label : item.name}
                   </span>
                 </div>
               ))}

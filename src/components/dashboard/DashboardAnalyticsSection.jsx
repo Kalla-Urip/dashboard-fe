@@ -70,13 +70,15 @@ export default function DashboardAnalyticsSection() {
       return [];
     }
     
-    const transformed = apiData.data.map((item, index) => ({
-      id: item.model,
-      name: item.model.length > 10 ? item.model.substring(0, 10) + '...' : item.model, // Limit to 10 chars
-      label: item.model,
-      value: item.totalSales,
-      color: `hsl(${150 + index * 40}, 70%, 50%)`
-    }));
+    const transformed = apiData.data
+      .filter(item => item.model !== null && item.model !== '') // Filter out null/empty models
+      .map((item, index) => ({
+        id: item.model,
+        name: item.model.length > 10 ? item.model.substring(0, 10) + '...' : item.model, // Limit to 10 chars
+        label: item.model,
+        value: item.totalSales,
+        color: `hsl(${150 + index * 40}, 70%, 50%)`
+      }));
     
     return transformed;
   };

@@ -1,8 +1,9 @@
 import { StatCard, MiniStatCard } from "../common/StatCard";
 import pallete from "../../utils/pallete";
-import icTotalRevenue from '../../../public/ic_total_revenue.svg';
-import icTotalSales from '../../../public/ic_total_sales.svg';
-import icProcessTrust from '../../../public/ic_process_trust.svg';
+
+const icTotalRevenue = '/ic_total_revenue.svg';
+const icTotalSales = '/ic_total_sales.svg';
+const icProcessTrust = '/ic_process_trust.svg';
 
 export default function StatisticsGrid({ data }) {
   const CARD_GAP = 16;

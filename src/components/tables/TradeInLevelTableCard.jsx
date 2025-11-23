@@ -62,7 +62,7 @@ export default function TradeInLevelTableCard({
       ),
     },
     {
-      title: 'Medium',
+      title: 'Prospect',
       dataIndex: 'medium',
       key: 'medium',
       align: 'center',
@@ -73,7 +73,7 @@ export default function TradeInLevelTableCard({
       ),
     },
     {
-      title: 'Tidak Deal',
+      title: 'Low',
       dataIndex: 'tidakDeal',
       key: 'tidakDeal',
       align: 'center',

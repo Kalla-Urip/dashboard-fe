@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import PieChartCard from "../charts/PieChartCard";
 import SAMetricTableCard from "../tables/SAMetricTableCard";
 import { dashboardService } from "../../services/dashboard.service";
+import { dummySADataByMonth } from "../../data/DummyTrustSAData";
 
 export default function DashboardSASection() {
   const SECTION_GAP = 16;
@@ -25,11 +26,25 @@ export default function DashboardSASection() {
     setSelectedMonth(month);
   };
 
-  // Fetch SA metrics
+  // Check if we should use dummy data
+  const useDummyData = [8, 9, 10].includes(selectedMonth);
+
+  // Fetch SA metrics - only if not using dummy data
   const { data: saMetricsData } = useQuery({
     queryKey: ['sa-metrics', selectedMonth],
     queryFn: () => dashboardService.getServiceAdvisorMetrics({ month: selectedMonth }),
+    enabled: !useDummyData,
   });
+
+  // Get data source (dummy or API)
+  const getDataSource = () => {
+    if (useDummyData && dummySADataByMonth[selectedMonth]) {
+      return { data: dummySADataByMonth[selectedMonth] };
+    }
+    return saMetricsData;
+  };
+
+  const dataSource = getDataSource();
 
   // Transformations
   const transformSAForPie = (apiData) => {
@@ -66,7 +81,7 @@ export default function DashboardSASection() {
       }));
   };
 
-  const totalSA = (saMetricsData?.data || []).reduce((sum, item) => sum + parseInt(item.total ?? 0), 0);
+  const totalSA = (dataSource?.data || []).reduce((sum, item) => sum + parseInt(item.total ?? 0), 0);
 
   return (
     <section style={{ width: '100%', margin: 0, padding: 0, marginBottom: 32 }}>
@@ -75,7 +90,7 @@ export default function DashboardSASection() {
         <div style={{ width: 400, flexShrink: 0 }}>
           <PieChartCard
             title="Top 5 SA"
-            data={transformSAForPie(saMetricsData)}
+            data={transformSAForPie(dataSource)}
             total={totalSA}
             availableOptions={availableMonths}
             selectedMonth={selectedMonth}
@@ -87,8 +102,8 @@ export default function DashboardSASection() {
         {/* Right: Table */}
         <div style={{ flex: '1 1 0%' }}>
           <SAMetricTableCard
-            title="Tabel Metrik SA"
-            data={transformSAForTable(saMetricsData)}
+            title="Performance by SA"
+            data={transformSAForTable(dataSource)}
             availableOptions={availableMonths}
             selectedMonth={selectedMonth}
             onMonthChange={handleMonthChange}

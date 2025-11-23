@@ -37,4 +37,10 @@ export const serviceDataService = {
     const response = await axiosInstance.delete(`/service-data/${id}`)
     return response.data
   },
+  getStatistic: async (params = {}) => {
+    const response = await axiosInstance.get('/service-data/statistic', {
+      params,
+    })
+    return response.data
+  },
 }

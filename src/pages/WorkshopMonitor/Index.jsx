@@ -8,6 +8,9 @@ import { serviceDataService } from "../../services/serviceData.service";
 import { useTableHeight } from "../../hooks/useTableHeight";
 import { stallService } from "../../services/stall.service";
 import { userService } from "../../services/user.service";
+import { StatCard } from "../../components/common/StatCard";
+import PieChartCard from "../../components/charts/PieChartCard";
+import pallete from "../../utils/pallete";
 
 export default function WorkshopMonitorIndex(){
 
@@ -58,6 +61,12 @@ export default function WorkshopMonitorIndex(){
   const { data: mechanicData } = useQuery({
     queryKey: ['mechanic'],
     queryFn: () => userService.getMechanic(),
+    select: ({ data }) => data
+  })
+
+  const { data: statisticData } = useQuery({
+    queryKey: ['workshop-statistic'],
+    queryFn: () => serviceDataService.getStatistic(),
     select: ({ data }) => data
   })
 
@@ -209,6 +218,61 @@ export default function WorkshopMonitorIndex(){
     <>
       {modalHolder}
       {contextHolder}
+      <Card style={{ marginBottom: 20 }}>
+        <Flex gap={16} align="stretch">
+         
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 16, width: 250 }}>
+            <StatCard
+              size="small"
+              icon={'/ic_total_sales.svg'}
+              value={(statisticData?.todayTotal || 0).toLocaleString('id-ID')}
+              subtitle="WAC Bengkel Hari Ini"
+              bg="#fff"
+              color="#000000"
+              subtitleColor={pallete.grey[600]}
+            />
+            <StatCard
+              size="small"
+              icon={'/ic_total_sales.svg'}
+              value={(statisticData?.currMonth || 0).toLocaleString('id-ID')}
+              subtitle="WAC Bulan Ini"
+              bg="#fff"
+              color="#000000"
+              subtitleColor={pallete.grey[600]}
+            />
+          </div>
+
+      
+          <div style={{ flex: 1 }}>
+            <PieChartCard
+              title="Status Kendaraan"
+              data={
+                statisticData?.statusGroup
+                  ? statisticData.statusGroup
+                      .filter(item => 
+                        item.status !== '-' && 
+                        item.status !== 'Booking Service' && 
+                        item.status !== 'Konfirmasi Booking Service'
+                      )
+                      .map((item, index) => ({
+                        id: item.status,
+                        name: item.status,
+                        label: item.status,
+                        value: item.count,
+                        color: `hsl(${index * 50 + 20}, 70%, 50%)`
+                      }))
+                  : []
+              }
+              total={null}
+              availableOptions={[]}
+              centerLabel="Total"
+              hideFilter={true}
+              hideTotal={true}
+              showFullLabel={true}
+            />
+          </div>
+        </Flex>
+      </Card>
       <Card>
         <Flex gap={20} style={{ marginBottom: 20 }} >
           <Input
@@ -351,7 +415,9 @@ export default function WorkshopMonitorIndex(){
                   'Penerimaan Service': 'cyan',
                   'Proses Service': 'cyan',
                   'Mobil Dicuci': 'green',
+                  'Pengerjaan Vendor': 'green',
                   'Penyerahan Kendaraan': 'green',
+                  
                 }
                 return <Tag color={color[val]} >{val}</Tag>
               }
@@ -510,7 +576,8 @@ export default function WorkshopMonitorIndex(){
                 'Penerimaan Service',
                 'Proses Service',
                 'Mobil Dicuci',
-                'Penyerahan Kendaraan'
+                'Pengerjaan Vendor',
+                'Penyerahan Kendaraan',
               ].map(e => ({ label: e, value: e }))}
             />
           </Form.Item>
